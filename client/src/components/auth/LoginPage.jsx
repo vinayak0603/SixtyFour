@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import Header from '../layout/Header';
+import Header from '../catalogue/layout/Header';
 
 const LoginPage = () => {
     const [email, setEmail] = useState('');

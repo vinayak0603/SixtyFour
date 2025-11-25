@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { ChevronRight, ChevronDown } from 'lucide-react';
-import CategoryDropdown from '../catalogue/CategoryDropdown';
+import CategoryDropdown from '../CategoryDropdown';
 
 const Sidebar = ({ selectedCategory, onCategoryChange }) => {
     const [expandedCategories, setExpandedCategories] = useState({});
