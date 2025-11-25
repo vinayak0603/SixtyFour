@@ -1,175 +1,72 @@
-import React, { useState, useCallback } from 'react';
-import { ChevronRight, ChevronDown } from 'lucide-react';
-import CategoryDropdown from '../CategoryDropdown';
+import React from 'react';
+import { X, ChevronDown, ChevronRight } from 'lucide-react';
 
-const Sidebar = ({ selectedCategory, onCategoryChange }) => {
-    const [expandedCategories, setExpandedCategories] = useState({});
-
-    const toggleCategory = useCallback((categoryId) => {
-        setExpandedCategories(prev => ({
-            ...prev,
-            [categoryId]: !prev[categoryId]
-        }));
-    }, []);
-
-    const homepageCategories = [
-        "Banking",
-        "Capital Markets", 
-        "Climate",
-        "Commodity Prices",
-        "Energy",
-        "External Sector",
-        "FX Market", 
-        "Foreign Trade",
-        "Global indicators",
-        "Government Finances"
-    ];
-
-    const mainCategories = [
-        "India & States",
-        "Global Data",
-        "BIS", 
-        "IMF",
-        "World Bank",
-        "United Nations"
-    ];
-
-    const subCategories = [
-        "Australasia",
-        "Country Groups",
-        "Europe"
-    ];
+const Sidebar = ({ selectedCategory, onCategoryChange, isOpen, onClose }) => {
+    const categories = ["India & States", "Global Data", "BIS", "IMF", "World Bank", "United Nations"];
 
     return (
-        <aside className="w-64 bg-white border-r border-gray-200 p-4 flex flex-col h-full overflow-y-auto">
-            {/* Category Dropdown */}
-            <div className="mb-6">
-                <CategoryDropdown 
-                    selectedCategory={selectedCategory} 
-                    onCategoryChange={onCategoryChange} 
-                />
-            </div>
-
-            {/* Navigation */}
-            <nav className="flex-1 space-y-1">
-                {/* Homepage Section */}
-                <div className="text-xs font-semibold text-gray-500 px-3 pb-1 uppercase tracking-wider">
-                    Homepage
-                </div>
-                {homepageCategories.map((category) => (
-                    <button
-                        key={category}
-                        className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded transition-colors flex items-center justify-between group"
+        <>
+            {/* Mobile Sidebar */}
+            <div className={`
+                fixed top-0 left-0 h-full w-80 bg-white border-r border-gray-200 z-50 transform transition-transform duration-300 ease-in-out
+                lg:static lg:transform-none lg:w-64 lg:block
+                ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+            `}>
+                {/* Mobile Header */}
+                <div className="lg:hidden flex items-center justify-between p-4 border-b border-gray-200">
+                    <h2 className="text-lg font-semibold text-gray-800">Categories</h2>
+                    <button 
+                        onClick={onClose}
+                        className="p-2 rounded-md text-gray-600 hover:bg-gray-100"
                     >
-                        <span>{category}</span>
-                        <ChevronRight 
-                            size={14} 
-                            className="text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" 
-                        />
+                        <X size={20} />
                     </button>
-                ))}
-
-                <div className="border-t border-gray-200 my-4"></div>
-
-                {/* Category Section */}
-                <div className="text-xs font-semibold text-gray-500 px-3 pb-1 uppercase tracking-wider">
-                    Category:
-                </div>
-                
-                <div className="space-y-1">
-                    {mainCategories.map((category) => (
-                        <button
-                            key={category}
-                            className={`w-full text-left px-3 py-2 text-sm rounded transition-colors flex items-center justify-between ${
-                                selectedCategory === category
-                                    ? 'text-blue-600 bg-blue-50 font-medium'
-                                    : 'text-gray-700 hover:bg-gray-100'
-                            }`}
-                            onClick={() => onCategoryChange(category)}
-                        >
-                            <span>{category}</span>
-                            {category === 'IMF' && (
-                                <div className="flex items-center gap-1">
-                                    <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded">
-                                        New
-                                    </span>
-                                    <ChevronRight size={14} className="text-gray-400" />
-                                </div>
-                            )}
-                        </button>
-                    ))}
                 </div>
 
-                {/* Sub Categories */}
-                <div className="space-y-1 mt-4">
-                    {subCategories.map((category) => (
-                        <button 
-                            key={category}
-                            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded transition-colors group"
-                        >
-                            <ChevronRight 
-                                size={14} 
-                                className="text-gray-400 transition-transform group-hover:translate-x-0.5" 
-                            />
-                            <span>{category}</span>
-                        </button>
-                    ))}
-                </div>
-
-                {/* Recently Viewed Section */}
-                <div className="mt-8">
-                    <div className="text-xs font-semibold text-gray-500 px-3 pb-1 uppercase tracking-wider">
-                        Recently Viewed
+                <div className="p-4">
+                    <div className="mb-6">
+                        <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">
+                            Main Categories
+                        </div>
+                        <div className="space-y-1">
+                            {categories.map((category, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => onCategoryChange(category)}
+                                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                        category === selectedCategory
+                                            ? 'bg-[#1a1d4d] text-white'
+                                            : 'text-gray-700 hover:bg-gray-100'
+                                    }`}
+                                >
+                                    {category}
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                    <div className="space-y-1 mt-2">
-                        {[
-                            "GDP Growth Rate",
-                            "Inflation Data",
-                            "Employment Statistics"
-                        ].map((item) => (
-                            <button
-                                key={item}
-                                className="w-full text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded transition-colors flex items-center gap-2"
-                            >
-                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                <span className="truncate">{item}</span>
+
+                    <div>
+                        <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">
+                            Regions
+                        </div>
+                        <div className="space-y-1">
+                            <button className="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 flex items-center justify-between">
+                                <span>Australasia</span>
+                                <ChevronRight size={16} />
                             </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Favorites Section */}
-                <div className="mt-6">
-                    <div className="text-xs font-semibold text-gray-500 px-3 pb-1 uppercase tracking-wider">
-                        Favorites
-                    </div>
-                    <div className="space-y-1 mt-2">
-                        {[
-                            "Market Indicators",
-                            "Economic Calendar"
-                        ].map((item) => (
-                            <button
-                                key={item}
-                                className="w-full text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded transition-colors flex items-center gap-2"
-                            >
-                                <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                                <span className="truncate">{item}</span>
+                            <button className="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 flex items-center justify-between">
+                                <span>Country Groups</span>
+                                <ChevronRight size={16} />
                             </button>
-                        ))}
+                            <button className="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 flex items-center justify-between">
+                                <span>Europe</span>
+                                <ChevronRight size={16} />
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </nav>
-
-            {/* Footer Section */}
-            <div className="mt-auto pt-4 border-t border-gray-200">
-                <div className="text-xs text-gray-500 px-3 pb-2">
-                    Data last updated: Today
-                </div>
-                <button className="w-full text-left px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors">
-                    Need Help?
-                </button>
             </div>
-        </aside>
+        </>
     );
 };
 

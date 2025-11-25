@@ -1,8 +1,14 @@
-import React from 'react';
-import { Bookmark, Plus, BarChart3, MoreVertical } from 'lucide-react';
+import React, { useState } from 'react';
+import { Bookmark, Plus, BarChart3, MoreVertical, ChevronDown, ChevronUp } from 'lucide-react';
 import { getDisplayValues, getCoverageBadges } from '../../utils/dataHelpers';
 
 const DataTable = ({ data, selectedDataset, onPageChange, currentPage, totalPages, totalItems, itemsPerPage }) => {
+    const [expandedRow, setExpandedRow] = useState(null);
+
+    const toggleRowExpansion = (index) => {
+        setExpandedRow(expandedRow === index ? null : index);
+    };
+
     const getPaginationNumbers = () => {
         const pages = [];
         const maxVisiblePages = 5;
@@ -43,9 +49,87 @@ const DataTable = ({ data, selectedDataset, onPageChange, currentPage, totalPage
         return pages;
     };
 
+    // Mobile Card View
+    const MobileCardView = () => (
+        <div className="lg:hidden space-y-3 p-4">
+            {data.map((item, index) => {
+                const displayValues = getDisplayValues(item, selectedDataset);
+                const coverageBadges = getCoverageBadges(index);
+
+                return (
+                    <div key={item.id} className="bg-white border border-gray-200 rounded-lg shadow-sm">
+                        <div className="p-4">
+                            <div className="flex justify-between items-start mb-3">
+                                <div className="flex-1">
+                                    <h3 className="text-sm font-semibold text-gray-900 mb-1">
+                                        {displayValues.title}
+                                    </h3>
+                                    <p className="text-xs text-blue-600 mb-2">{displayValues.category}</p>
+                                </div>
+                                <button 
+                                    onClick={() => toggleRowExpansion(index)}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-600 ml-2"
+                                >
+                                    {expandedRow === index ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                                </button>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4 text-sm mb-3">
+                                <div>
+                                    <span className="text-gray-600 text-xs">Range:</span>
+                                    <div className="font-medium">{displayValues.range}</div>
+                                    <div className="text-xs text-gray-500">{displayValues.frequency}</div>
+                                </div>
+                                <div>
+                                    <span className="text-gray-600 text-xs">Unit:</span>
+                                    <div className="font-medium">{displayValues.unit}</div>
+                                </div>
+                            </div>
+
+                            <div className="flex justify-between items-center">
+                                <div className="flex gap-1.5">
+                                    {coverageBadges.map((badge, i) => (
+                                        <span key={i} className={`px-2 py-0.5 ${badge.color} text-xs rounded font-medium`}>
+                                            {badge.label}
+                                        </span>
+                                    ))}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <button className="p-1.5 hover:bg-gray-100 rounded text-gray-600">
+                                        <Bookmark size={14} />
+                                    </button>
+                                    <button className="p-1.5 hover:bg-gray-100 rounded text-gray-600">
+                                        <BarChart3 size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {expandedRow === index && (
+                            <div className="border-t border-gray-200 p-4 bg-gray-50">
+                                <div className="text-sm text-gray-600 mb-2">Additional Details:</div>
+                                <div className="flex gap-2">
+                                    <button className="flex-1 bg-white border border-gray-300 rounded px-3 py-2 text-sm hover:bg-gray-50 flex items-center justify-center gap-1">
+                                        <Plus size={14} />
+                                        Add to Collection
+                                    </button>
+                                    <button className="flex-1 bg-[#1a1d4d] text-white rounded px-3 py-2 text-sm hover:bg-[#252861] flex items-center justify-center gap-1">
+                                        <BarChart3 size={14} />
+                                        View Graph
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    );
+
     return (
         <div className="bg-white rounded-lg shadow-md">
-            <div className="overflow-x-auto">
+            {/* Desktop Table View */}
+            <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full min-w-[1000px]">
                     <thead className="border-b border-gray-200">
                         <tr>
@@ -119,44 +203,63 @@ const DataTable = ({ data, selectedDataset, onPageChange, currentPage, totalPage
                 </table>
             </div>
 
+            {/* Mobile Card View */}
+            <MobileCardView />
+
             {/* Pagination */}
-            <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-                <div className="text-sm text-gray-600">
+            <div className="px-4 lg:px-6 py-4 border-t border-gray-200 flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div className="text-sm text-gray-600 text-center lg:text-left">
                     Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} entries
                 </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-                        disabled={currentPage === 1}
-                        className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        Previous
-                    </button>
+                <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                    {/* Mobile pagination info */}
+                    <div className="lg:hidden text-xs text-gray-500 text-center w-full">
+                        Page {currentPage} of {totalPages}
+                    </div>
                     
-                    {getPaginationNumbers().map((page, index) => (
+                    <div className="flex items-center gap-2 justify-center w-full lg:w-auto">
                         <button
-                            key={index}
-                            onClick={() => typeof page === 'number' && onPageChange(page)}
-                            disabled={page === '...'}
-                            className={`px-3 py-1 border text-sm rounded ${
-                                page === currentPage
-                                    ? 'bg-[#1a1d4d] text-white border-[#1a1d4d]'
-                                    : page === '...'
-                                    ? 'border-transparent text-gray-500 cursor-default'
-                                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-                            }`}
+                            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+                            disabled={currentPage === 1}
+                            className="px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed min-w-[80px]"
                         >
-                            {page}
+                            Previous
                         </button>
-                    ))}
-                    
-                    <button
-                        onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-                        disabled={currentPage === totalPages}
-                        className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        Next
-                    </button>
+                        
+                        <div className="hidden sm:flex items-center gap-1">
+                            {getPaginationNumbers().map((page, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => typeof page === 'number' && onPageChange(page)}
+                                    disabled={page === '...'}
+                                    className={`px-3 py-1.5 border text-sm rounded min-w-[40px] ${
+                                        page === currentPage
+                                            ? 'bg-[#1a1d4d] text-white border-[#1a1d4d]'
+                                            : page === '...'
+                                            ? 'border-transparent text-gray-500 cursor-default'
+                                            : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Simple mobile pagination */}
+                        <div className="sm:hidden flex items-center gap-2">
+                            <span className="text-sm text-gray-600">
+                                {currentPage} / {totalPages}
+                            </span>
+                        </div>
+                        
+                        <button
+                            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+                            disabled={currentPage === totalPages}
+                            className="px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed min-w-[80px]"
+                        >
+                            Next
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
